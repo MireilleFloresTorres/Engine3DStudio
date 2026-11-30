@@ -5,6 +5,9 @@
 #include <Rendering/DeviceContext.h>
 #include <Rendering/Texture2D.h>
 #include <Rendering/Buffer.h>
+#include <Rendering/RenderTargetView.h>
+#include <Rendering/DepthStencilView.h>
+#include <Rendering/RasterizerState.h>
   
 /**
  * @brief Contiene los recursos y datos internos del motor
@@ -38,13 +41,13 @@ struct
 
 	IDXGISwapChain* swapChain = nullptr;
 
-	ID3D11RenderTargetView* renderTarget = nullptr;
+	RenderTargetView renderTargetView;
 
 	//ID3D11Texture2D* depthStencilBuffer = nullptr;
 	Texture2D backBuffer; 
 	Texture2D depthStencilBuffer;
 
-	ID3D11DepthStencilView* depthStencilView = nullptr;
+	DepthStencilView depthStencilView;
 
 	//ID3D11Buffer* vertexBuffer = nullptr;
 	//ID3D11Buffer* indexBuffer = nullptr;
@@ -52,8 +55,7 @@ struct
 	Buffer vertexBuffer;
 	Buffer indexBuffer;
 	Buffer transformBuffer;
-	ID3D11RasterizerState* rasterizerState = nullptr;
-
+	RasterizerState rasterizerState;
 	std::chrono::steady_clock::time_point startTime{};
 
 	MeshComponent mesh; 
@@ -128,7 +130,7 @@ struct
 		//	context->Flush();
 		//}
 
-		SafeRelease(rasterizerState);
+		rasterizerState.destroy();
 		//SafeRelease(transformBuffer);
 		//SafeRelease(indexBuffer);
 		//SafeRelease(vertexBuffer);
@@ -140,10 +142,10 @@ struct
 		SafeRelease(pixelShader);
 		SafeRelease(vertexShader);
 
-		SafeRelease(depthStencilView);
+		depthStencilView.destroy();
 		depthStencilBuffer.destroy();
 		//SafeRelease(depthStencilBuffer);
-		SafeRelease(renderTarget);
+		renderTargetView.destroy();
 
 		SafeRelease(swapChain);
 		backBuffer.destroy(); 
@@ -278,9 +280,10 @@ bool Engine::Initialize(
 		engine.ReleaseResources();
 		return false;
 	}
-	result = engine.device.CreateRenderTargetView(engine.backBuffer.GetTexture(),
-												  nullptr,
-												  &engine.renderTarget);
+
+	result = engine.renderTargetView.init(engine.device,
+		engine.backBuffer,
+		DXGI_FORMAT_R8G8B8A8_UNORM);
 
 	if (FAILED(result))
 	{
@@ -300,8 +303,9 @@ bool Engine::Initialize(
 		return false;
 	}
 
-	result = engine.device.CreateDepthStencilView(engine.depthStencilBuffer.GetTexture(),
-	nullptr, &engine.depthStencilView);
+	result = engine.depthStencilView.init(engine.device,
+		engine.depthStencilBuffer,
+		DXGI_FORMAT_D24_UNORM_S8_UINT);
 
 	if (FAILED(result))
 	{
@@ -504,14 +508,7 @@ bool Engine::Initialize(
 		return false;
 	}
 
-	D3D11_RASTERIZER_DESC rasterizerDescription{};
-	rasterizerDescription.FillMode = D3D11_FILL_SOLID;
-	rasterizerDescription.CullMode = D3D11_CULL_NONE;
-	rasterizerDescription.DepthClipEnable = TRUE;
-
-	result = engine.device.CreateRasterizerState(&rasterizerDescription, 
-												 &engine.rasterizerState);
-
+	result = engine.rasterizerState.init(engine.device);
 
 	if (FAILED(result))
 	{
@@ -536,7 +533,8 @@ void Engine::Render() noexcept
 
 	if (!engine.context.getDeviceContext() ||
 		!engine.swapChain ||
-		!engine.renderTarget ||
+		!engine.renderTargetView.getRenderTargetView() ||
+		!engine.depthStencilView.getDepthStencilView() ||
 		!engine.vertexBuffer.getBuffer() ||
 		!engine.indexBuffer.getBuffer() ||
 		!engine.transformBuffer.getBuffer() ||
@@ -555,24 +553,12 @@ void Engine::Render() noexcept
 		1.0f
 	};
 
-	engine.context.OMSetRenderTargets(
-		1,
-		&engine.renderTarget,
-		engine.depthStencilView
-	);
-
-	engine.context.ClearRenderTargetView(
-		engine.renderTarget,
-		clearColor
-	);
-
-	engine.context.ClearDepthStencilView(
+	engine.renderTargetView.render(engine.context,
 		engine.depthStencilView,
-		D3D11_CLEAR_DEPTH |
-		D3D11_CLEAR_STENCIL,
-		1.0f,
-		0
-	);
+		1,
+		clearColor);
+
+	engine.depthStencilView.render(engine.context);
 
 
 	const auto currentTime =
@@ -634,9 +620,7 @@ void Engine::Render() noexcept
 		D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST
 	);
 
-	engine.context.RSSetState(
-		engine.rasterizerState
-	);
+	engine.rasterizerState.render(engine.context);
 
 	engine.context.VSSetShader(
 		engine.vertexShader,

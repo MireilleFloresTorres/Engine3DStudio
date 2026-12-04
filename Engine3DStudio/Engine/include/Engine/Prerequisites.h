@@ -48,6 +48,12 @@ Vertex
 	float color[4];// componente de color RGBA
 };
 
+enum
+	ShaderType {
+	VERTEX_SHADER = 0,
+	PIXEL_SHADER = 1
+};
+
 /**
  * @brief Libera un recurso COM y establece su puntero en nullptr
  */

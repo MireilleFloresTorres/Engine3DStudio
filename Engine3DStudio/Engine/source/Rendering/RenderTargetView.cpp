@@ -4,7 +4,9 @@
 #include "Rendering/DepthStencilView.h"
 #include "Rendering/Texture2D.h"
 
-
+/**
+ * @brief Crea una vista de renderizado para el back buffer.
+ */
 HRESULT
 RenderTargetView::init(Device& device, Texture2D& backBuffer, DXGI_FORMAT Format) {
 	if (!device.getDevice()) {
@@ -39,6 +41,9 @@ RenderTargetView::init(Device& device, Texture2D& backBuffer, DXGI_FORMAT Format
 	return S_OK;
 }
 
+/**
+ * @brief Crea una vista de renderizado con una dimensión específica.
+ */
 HRESULT
 RenderTargetView::init(Device& device,
 	Texture2D& inTex,
@@ -77,6 +82,9 @@ RenderTargetView::init(Device& device,
 	return S_OK;
 }
 
+/**
+ * @brief Limpia el destino de renderizado y configura las vistas de renderizado y profundidad.
+ */
 void
 RenderTargetView::render(DeviceContext& deviceContext,
 	DepthStencilView& depthStencilView,
@@ -100,6 +108,9 @@ RenderTargetView::render(DeviceContext& deviceContext,
 		depthStencilView.getDepthStencilView());
 }
 
+/**
+ * @brief Configura el destino de renderizado sin utilizar una vista de profundidad.
+ */
 void
 RenderTargetView::render(DeviceContext& deviceContext, unsigned int numViews) {
 	if (!deviceContext.getDeviceContext()) {
@@ -116,6 +127,9 @@ RenderTargetView::render(DeviceContext& deviceContext, unsigned int numViews) {
 		nullptr);
 }
 
+/**
+ * @brief Libera los recursos de la vista de renderizado.
+ */
 void RenderTargetView::destroy() {
 	SAFE_RELEASE(m_renderTargetView);
 }

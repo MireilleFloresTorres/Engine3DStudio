@@ -2,6 +2,9 @@
 #include "Rendering/Device.h"
 #include "Rendering/DeviceContext.h"
 
+/**
+ * @brief Crea un estado de rasterización con configuración predeterminada.
+ */
 HRESULT
 RasterizerState::init(Device device) {
 	D3D11_RASTERIZER_DESC rasterizerDesc = {};
@@ -25,6 +28,9 @@ RasterizerState::init(Device device) {
 	return hr;
 }
 
+/**
+ * @brief Crea un estado de rasterización con parámetros personalizados.
+ */
 HRESULT
 RasterizerState::init(Device& device,
 	D3D11_FILL_MODE fill,
@@ -46,9 +52,15 @@ RasterizerState::init(Device& device,
 	return hr;
 }
 
+/**
+ * @brief Actualiza el estado de rasterización.
+ */
 void
 RasterizerState::update() {}
 
+/**
+ * @brief Aplica el estado de rasterización al contexto del dispositivo.
+ */
 void
 RasterizerState::render(DeviceContext& deviceContext) {
 	if (!m_rasterizerState) {
@@ -58,6 +70,9 @@ RasterizerState::render(DeviceContext& deviceContext) {
 	deviceContext.RSSetState(m_rasterizerState);
 }
 
+/**
+ * @brief Libera los recursos del estado de rasterización.
+ */
 void
 RasterizerState::destroy() {
 	SAFE_RELEASE(m_rasterizerState);

@@ -36,9 +36,6 @@ struct
 	/** @brief  Device, Swap Chain y los buffers de renderizado. */
 	Device device;
 	DeviceContext context; 
-	//ID3D11Device* device = nullptr;
-	//ID3D11DeviceContext* context = nullptr;
-
 	IDXGISwapChain* swapChain = nullptr;
 
 	RenderTargetView renderTargetView;
@@ -48,18 +45,18 @@ struct
 	Texture2D depthStencilBuffer;
 
 	DepthStencilView depthStencilView;
-
-	//ID3D11Buffer* vertexBuffer = nullptr;
-	//ID3D11Buffer* indexBuffer = nullptr;
-	//ID3D11Buffer* transformBuffer = nullptr;
 	Buffer vertexBuffer;
 	Buffer indexBuffer;
 	Buffer transformBuffer;
+
+	//Estado de rasterización utilizado para el renderizado
 	RasterizerState rasterizerState;
 	std::chrono::steady_clock::time_point startTime{};
 
+	//Malla 3D que se renderiza en la escena
 	MeshComponent mesh; 
 
+	//Los shaders utilizados para el renderizado
 	ID3D11VertexShader* vertexShader = nullptr;
 	ID3D11PixelShader* pixelShader = nullptr;
 
@@ -88,6 +85,7 @@ struct
 
 		ID3DBlob* errors = nullptr;
 
+		// Compila el shader desde el archivo especificado
 		const HRESULT result = D3DCompileFromFile(
 			filename,
 			nullptr,
@@ -124,16 +122,9 @@ struct
 	 */
 	void ReleaseResources() noexcept
 	{
-		//if (context)
-		//{
-		//	context->ClearState();
-		//	context->Flush();
-		//}
-
+		
 		rasterizerState.destroy();
-		//SafeRelease(transformBuffer);
-		//SafeRelease(indexBuffer);
-		//SafeRelease(vertexBuffer);
+		
 		transformBuffer.destroy();
 		indexBuffer.destroy();
 		vertexBuffer.destroy();
@@ -144,7 +135,6 @@ struct
 
 		depthStencilView.destroy();
 		depthStencilBuffer.destroy();
-		//SafeRelease(depthStencilBuffer);
 		renderTargetView.destroy();
 
 		SafeRelease(swapChain);
@@ -313,7 +303,7 @@ bool Engine::Initialize(
 		return false;
 	}
 
-
+	// Configura el estado de rasterización
 	D3D11_VIEWPORT viewport{};
 
 	viewport.TopLeftX = 0.0f;
@@ -400,6 +390,7 @@ bool Engine::Initialize(
 		return false;
 	}
 
+	// Define los vértices de un cubo con colores
 	constexpr Vertex vertices[]
 	{
 		// Frente
@@ -456,6 +447,7 @@ bool Engine::Initialize(
 		return false;
 	}
 
+	// Define los índices para dibujar el cubo utilizando triángulos
 	constexpr unsigned int indices[]
 	{
 		// Frente

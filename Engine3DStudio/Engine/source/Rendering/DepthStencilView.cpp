@@ -3,6 +3,9 @@
 #include "Rendering/DeviceContext.h"
 #include "Rendering/Texture2D.h"
 
+/**
+ * @brief Crea una vista de profundidad y stencil con configuración multisample.
+ */
 HRESULT
 DepthStencilView::init(Device& device, Texture2D& depthStencil, DXGI_FORMAT format) {
 	if (!device.getDevice()) {
@@ -34,6 +37,9 @@ DepthStencilView::init(Device& device, Texture2D& depthStencil, DXGI_FORMAT form
 	return S_OK;
 }
 
+/**
+ * @brief Crea una vista de profundidad y stencil con una dimensión específica.
+ */
 HRESULT
 DepthStencilView::init(Device& device,
 	Texture2D& depthStencil,
@@ -69,6 +75,9 @@ DepthStencilView::init(Device& device,
 	return S_OK;
 }
 
+/**
+ * @brief Limpia los valores de profundidad y stencil de la vista.
+ */
 void
 DepthStencilView::render(DeviceContext& deviceContext) {
 	if (!deviceContext.getDeviceContext()) {
@@ -83,6 +92,9 @@ DepthStencilView::render(DeviceContext& deviceContext) {
 		0);
 }
 
+/**
+ * @brief Libera la vista de profundidad y stencil.
+ */
 void
 DepthStencilView::destroy() {
 	SAFE_RELEASE(m_depthStencilView);
